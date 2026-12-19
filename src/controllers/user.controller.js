@@ -35,9 +35,21 @@ const registerUser = asyncHandler(async (req, res) => {
   if (existingUser) {
     throw new ApiError(409, "User with email or username already exists");
   }
+  let avatarLocalPath;
 
-  const avatarLocalPath = req.files?.avatar[0]?.path;
-  const coverImageLocalPath = req.files?.coverImage[0]?.path;
+  if (req.files && req.files.avatar && req.files.avatar.length > 0) {
+    avatarLocalPath = req.files.avatar[0].path;
+  } else {
+    throw new ApiError(400, "Avatar image is required");
+  }
+
+  let coverImageLocalPath;
+
+  if (req.files && req.files.coverImage && req.files.coverImage.length > 0) {
+    coverImageLocalPath = req.files.coverImage[0].path;
+  } else {
+    coverImageLocalPath = null;
+  }
 
   if (!avatarLocalPath) throw new ApiError(400, "Avatar image is required");
   const avatar = await uploadToCloudinary(avatarLocalPath, "avatars");

@@ -10,14 +10,23 @@ cloudinary.config({
 const uploadToCloudinary = async (filePath, folder) => {
   try {
     if (!filePath) return null;
-    const res = await cloudinary.uploader.upload(filePath, {
+
+    const response = await cloudinary.uploader.upload(filePath, {
       resource_type: "auto",
+      folder: folder,
     });
-    // file uploaded successfully
-    console.log("File uploaded to Cloudinary successfully", res, res.url);
-    return res;
+
+    // Remove local file after successful upload
+    fs.unlinkSync(filePath);
+
+    return response;
   } catch (error) {
-    fs.unlinkSync(filePath); // delete the file from local storage if upload fails
+    console.error("Cloudinary Upload Error:", error);
+
+    if (filePath && fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+
     return null;
   }
 };
